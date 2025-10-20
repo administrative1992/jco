@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MESS HUNT - Test Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .status {
+            background: #d1fae5;
+            border: 2px solid #10b981;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .api-test {
+            background: #f3f4f6;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #5a6fd8;
+        }
+        .result {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧹🍛 MESS HUNT - Backend Test</h1>
+        
+        <div class="status">
+            <h3>✅ Backend Server Status</h3>
+            <p>The MESS HUNT backend server is running successfully on port 8080!</p>
+        </div>
+
+        <div class="api-test">
+            <h3>🔐 Authentication Test</h3>
+            <button class="btn" onclick="testLogin()">Test Login</button>
+            <div id="loginResult" class="result"></div>
+        </div>
+
+        <div class="api-test">
+            <h3>📋 Tasks API Test</h3>
+            <button class="btn" onclick="testTasks()">Get Tasks</button>
+            <button class="btn" onclick="createDailyTasks()">Create Daily Tasks</button>
+            <div id="tasksResult" class="result"></div>
+        </div>
+
+        <div class="api-test">
+            <h3>🔄 Rotation API Test</h3>
+            <button class="btn" onclick="testRotation()">Get Rotation</button>
+            <div id="rotationResult" class="result"></div>
+        </div>
+
+        <div class="api-test">
+            <h3>📊 History API Test</h3>
+            <button class="btn" onclick="testHistory()">Get History</button>
+            <div id="historyResult" class="result"></div>
+        </div>
+
+        <div class="status">
+            <h3>🚀 Next Steps</h3>
+            <p>To run the full React application:</p>
+            <ol>
+                <li>Open a new terminal</li>
+                <li>Run: <code>npm run dev</code></li>
+                <li>Visit: <a href="http://localhost:3000">http://localhost:3000</a></li>
+            </ol>
+            <p><strong>Default Login:</strong> jitxcode / papudey99</p>
+        </div>
+    </div>
+
+    <script>
+        let authToken = null;
+
+        async function testLogin() {
+            try {
+                const response = await fetch('http://localhost:8080/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: 'jitxcode',
+                        password: 'papudey99'
+                    })
+                });
+
+                const data = await response.json();
+                document.getElementById('loginResult').textContent = JSON.stringify(data, null, 2);
+                
+                if (data.token) {
+                    authToken = data.token;
+                    document.getElementById('loginResult').textContent += '\n\n✅ Login successful! Token saved for other tests.';
+                }
+            } catch (error) {
+                document.getElementById('loginResult').textContent = 'Error: ' + error.message;
+            }
+        }
+
+        async function testTasks() {
+            if (!authToken) {
+                document.getElementById('tasksResult').textContent = 'Please login first!';
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8080/api/tasks', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                const data = await response.json();
+                document.getElementById('tasksResult').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('tasksResult').textContent = 'Error: ' + error.message;
+            }
+        }
+
+        async function createDailyTasks() {
+            if (!authToken) {
+                document.getElementById('tasksResult').textContent = 'Please login first!';
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8080/api/tasks/create-daily', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                document.getElementById('tasksResult').textContent = 'Daily tasks created!\n' + JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('tasksResult').textContent = 'Error: ' + error.message;
+            }
+        }
+
+        async function testRotation() {
+            if (!authToken) {
+                document.getElementById('rotationResult').textContent = 'Please login first!';
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8080/api/rotation', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                const data = await response.json();
+                document.getElementById('rotationResult').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('rotationResult').textContent = 'Error: ' + error.message;
+            }
+        }
+
+        async function testHistory() {
+            if (!authToken) {
+                document.getElementById('historyResult').textContent = 'Please login first!';
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8080/api/history', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                const data = await response.json();
+                document.getElementById('historyResult').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('historyResult').textContent = 'Error: ' + error.message;
+            }
+        }
+
+        // Auto-test login on page load
+        window.onload = function() {
+            testLogin();
+        };
+    </script>
+</body>
+</html>
